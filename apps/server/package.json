@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "tsx watch src/serve.ts",
     "start": "tsx src/serve.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild src/hosted.ts --bundle --platform=node --format=esm --target=node22 --external:hono --external:pg --external:@anthropic-ai/sdk --outfile=index.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "@types/pg": "^8.23.1"
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

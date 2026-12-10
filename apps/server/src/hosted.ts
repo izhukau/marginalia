@@ -1,4 +1,5 @@
-// Hosted entry (Vercel runs the default export as a function). For a local server use serve.ts.
+// Hosted entry. `pnpm build` bundles this into index.mjs, whose default export Vercel runs as a function.
+// For a local server use serve.ts.
 import { bootstrap } from "./bootstrap";
 import { loadConfig } from "./config";
 import { createPgDb } from "./db";

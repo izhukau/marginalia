@@ -9,3 +9,4 @@ coverage/
 apps/server/.data/
 .vercel
 .env*
+apps/server/index.mjs

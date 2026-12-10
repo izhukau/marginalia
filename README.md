@@ -65,7 +65,7 @@ pnpm lint
 ## Deploying the server
 
 **Vercel** (what the hosted instance uses): the project's root directory is
-`apps/server` and the framework preset is Hono; `src/index.ts` exports the app.
+`apps/server` and the framework preset is Hono; the build bundles `src/hosted.ts` into `index.mjs`, which exports the app.
 Deploy from the repository root with `vercel deploy --prod`.
 
 **Docker** (any host): build from the repository root. The container runs the

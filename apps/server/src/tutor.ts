@@ -128,7 +128,9 @@ export function createAnthropicTutor(client: MessageClient, model: string): Tuto
         tool_choice: { type: "tool", name: tool.name },
         messages: [{ role: "user", content: user }],
       });
-    } catch {
+    } catch (error) {
+      // The provider's reason (bad key, unknown model, rate limit) goes to the server log only.
+      console.error("language model request failed:", error instanceof Error ? error.message : error);
       throw new TutorError("Language model request failed");
     }
     const block = response.content.find((b) => b.type === "tool_use");

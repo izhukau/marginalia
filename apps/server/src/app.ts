@@ -68,7 +68,7 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   app.notFound((c) => c.json({ error: "Not found" }, 404));
   app.onError((error, c) => {
     if (error instanceof HttpError) return c.json({ error: error.message }, error.status);
-    console.error("unhandled error:", error.name);
+    console.error("unhandled error:", error.name, error.message);
     return c.json({ error: "Internal error" }, 500);
   });
   return app;
