@@ -29,6 +29,13 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
   const auth = requireAuth(deps.db, now);
 
   const app = new Hono<AppEnv>();
+  if (deps.ready) {
+    const ready = deps.ready;
+    app.use(async (_c, next) => {
+      await ready;
+      await next();
+    });
+  }
   app.use(secureHeaders());
   app.use(
     "/api/*",

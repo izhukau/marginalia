@@ -1,8 +1,7 @@
-// Minimal database interface with pg (production) and PGlite (dev/tests) implementations.
-import { mkdirSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { PGlite } from "@electric-sql/pglite";
+// Minimal database interface and its PostgreSQL implementation. The embedded one lives in db-local.ts.
 import pg from "pg";
+
+const POOL_SIZE = 5;
 
 export interface QueryResult<T> {
   rows: T[];
@@ -18,34 +17,9 @@ export interface Db extends Queryable {
   close(): Promise<void>;
 }
 
-export function createPgliteDb(dataDir?: string): Db {
-  const lite = new PGlite(dataDir);
-  return {
-    async query<T>(sql: string, params?: unknown[]) {
-      const result = await lite.query<T>(sql, params);
-      return { rows: result.rows };
-    },
-    transaction: (fn) =>
-      lite.transaction((tx) =>
-        fn({
-          async query<T>(sql: string, params?: unknown[]) {
-            const result = await tx.query<T>(sql, params);
-            return { rows: result.rows };
-          },
-        }),
-      ),
-    close: () => lite.close(),
-  };
-}
-
-export function createLocalDb(): Db {
-  const dir = fileURLToPath(new URL("../.data/pglite", import.meta.url));
-  mkdirSync(dir, { recursive: true });
-  return createPgliteDb(dir);
-}
-
 export function createPgDb(connectionString: string): Db {
-  const pool = new pg.Pool({ connectionString });
+  // Small pool: on serverless hosts every warm instance holds its own connections.
+  const pool = new pg.Pool({ connectionString, max: POOL_SIZE });
   return {
     async query<T>(sql: string, params?: unknown[]) {
       const result = await pool.query(sql, params);

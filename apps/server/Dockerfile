@@ -11,4 +11,4 @@ RUN useradd --system --create-home app && chown -R app /app
 USER app
 WORKDIR /app/apps/server
 EXPOSE 8787
-CMD ["node", "--import", "tsx", "src/index.ts"]
+CMD ["node", "--import", "tsx", "src/serve.ts"]

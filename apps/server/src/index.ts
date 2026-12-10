@@ -1,25 +1,9 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { serve } from "@hono/node-server";
-import { createApp } from "./app";
+// Hosted entry (Vercel runs the default export as a function). For a local server use serve.ts.
+import { bootstrap } from "./bootstrap";
 import { loadConfig } from "./config";
-import { createLocalDb, createPgDb } from "./db";
-import { migrate } from "./migrate";
-import { createAnthropicTutor, createUnconfiguredTutor } from "./tutor";
+import { createPgDb } from "./db";
 
-async function main(): Promise<void> {
-  const config = loadConfig(process.env);
-  const db = config.databaseUrl ? createPgDb(config.databaseUrl) : createLocalDb();
-  await migrate(db);
-  const tutor = config.anthropicApiKey
-    ? createAnthropicTutor(new Anthropic({ apiKey: config.anthropicApiKey }), config.anthropicModel)
-    : createUnconfiguredTutor();
-  const app = createApp({ db, tutor, config });
-  serve({ fetch: app.fetch, port: config.port }, (info) => {
-    console.log(`marginalia server listening on :${info.port} (${config.databaseUrl ? "postgres" : "pglite"})`);
-  });
-}
+const config = loadConfig(process.env);
+if (!config.databaseUrl) throw new Error("DATABASE_URL is required");
 
-main().catch((error: unknown) => {
-  console.error("failed to start:", error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+export default bootstrap(config, createPgDb(config.databaseUrl));

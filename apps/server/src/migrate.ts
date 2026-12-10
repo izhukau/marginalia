@@ -37,9 +37,14 @@ const STATEMENTS = [
   )`,
 ];
 
-/** Idempotent: safe to run on every startup. */
-export async function migrate(db: Db): Promise<void> {
-  for (const statement of STATEMENTS) {
-    await db.query(statement);
-  }
+const MIGRATION_LOCK = 4_107_001;
+
+/** Idempotent: safe to run on every startup. The lock keeps simultaneous cold starts from racing. */
+export function migrate(db: Db): Promise<void> {
+  return db.transaction(async (tx) => {
+    await tx.query("SELECT pg_advisory_xact_lock($1)", [MIGRATION_LOCK]);
+    for (const statement of STATEMENTS) {
+      await tx.query(statement);
+    }
+  });
 }

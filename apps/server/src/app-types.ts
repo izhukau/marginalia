@@ -9,6 +9,8 @@ export interface AppDeps {
   tutor: Tutor;
   config: Config;
   now?: () => number;
+  /** Requests wait for this (e.g. migrations) before touching the database. */
+  ready?: Promise<void>;
 }
 
 export interface Limiters {

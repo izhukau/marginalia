@@ -64,15 +64,21 @@ pnpm lint
 
 ## Deploying the server
 
-Build the image from the repository root:
+**Vercel** (what the hosted instance uses): the project's root directory is
+`apps/server` and the framework preset is Hono; `src/index.ts` exports the app.
+Deploy from the repository root with `vercel deploy --prod`.
+
+**Docker** (any host): build from the repository root. The container runs the
+long-lived entry, `src/serve.ts`.
 
 ```sh
 docker build -f apps/server/Dockerfile -t marginalia-server .
 ```
 
-Production requires `DATABASE_URL` (PostgreSQL) and `ANTHROPIC_API_KEY`. Set
-`INVITE_CODE` so strangers cannot register and spend your API key, and
-`TRUST_PROXY=1` behind a reverse proxy. See `apps/server/.env.example`.
+Either way production requires `DATABASE_URL` (PostgreSQL) and
+`ANTHROPIC_API_KEY`. Set `INVITE_CODE` so strangers cannot register and spend
+your API key, and `TRUST_PROXY=1` behind a proxy. See `apps/server/.env.example`.
+On Vercel the rate limits are per function instance, not global.
 
 ## Shipping to TestFlight
 

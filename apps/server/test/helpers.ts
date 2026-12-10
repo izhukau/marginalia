@@ -3,7 +3,8 @@ import { vi } from "vitest";
 import type { Card, Session } from "@marginalia/core";
 import { createApp } from "../src/app";
 import { loadConfig, type Config } from "../src/config";
-import { createPgliteDb, type Db } from "../src/db";
+import type { Db } from "../src/db";
+import { createPgliteDb } from "../src/db-local";
 import { migrate } from "../src/migrate";
 import type { Tutor, TutorAnalysis, TutorGloss } from "../src/tutor";
 

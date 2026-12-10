@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.setConfig({ testTimeout: 30_000 });
 import { DEFAULT_MODEL, loadConfig } from "../src/config";
-import { createPgliteDb } from "../src/db";
+import { createPgliteDb } from "../src/db-local";
 import { hashPassword, safeEqual, verifyPassword } from "../src/crypto";
 import { migrate } from "../src/migrate";
 import { createRateLimiter } from "../src/rate-limit";
@@ -136,5 +136,18 @@ describe("anthropic tutor", () => {
     const tutor = createUnconfiguredTutor();
     await expect(tutor.analyze("x", "B1")).rejects.toBeInstanceOf(TutorError);
     await expect(tutor.gloss("x", "x")).rejects.toBeInstanceOf(TutorError);
+  });
+});
+
+describe("bootstrap", () => {
+  it("migrates before serving and answers health checks", async () => {
+    const { bootstrap } = await import("../src/bootstrap");
+    const db = createPgliteDb();
+    const app = bootstrap(loadConfig({}), db);
+    const health = await app.request("/api/health");
+    expect(health.status).toBe(200);
+    const users = await db.query("SELECT count(*) FROM users");
+    expect(users.rows).toHaveLength(1);
+    await db.close();
   });
 });
