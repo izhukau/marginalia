@@ -84,12 +84,12 @@ On Vercel the rate limits are per function instance, not global.
 
 ```sh
 cd apps/mobile
-echo "EXPO_PUBLIC_API_URL=https://your-server.example.com" > .env.local
 npx eas-cli@latest login
 npx eas-cli@latest build --platform ios --profile production --auto-submit
 ```
 
-The bundle identifier is `com.izhukau.marginalia` (change it in `app.json`).
+The production build profile in `eas.json` sets `EXPO_PUBLIC_API_URL` to the hosted
+server; change it there to use your own. The bundle identifier is `com.izhukau.marginalia` (change it in `app.json`).
 On Apple Silicon Macs the same TestFlight build installs as an iPad app.
 
 ## License
